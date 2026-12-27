@@ -20,6 +20,31 @@ Each one began as a mistake in my own projects, of the kind that stays because e
 
 The scripts need Python 3.10 and nothing else, except the PDF reader in *arabic-files*, which needs [PyMuPDF](https://pypi.org/project/PyMuPDF/). They also work without any agent, from a terminal.
 
+## What each one does, exactly
+
+**who-breaks** reads the import lines and the calls of a Python project (and the import lines of JavaScript and TypeScript) and runs nothing.
+- *You give* a file, or `file.py:name` for one function. *You get* who uses it and how, who is further away, the copies of it kept elsewhere, and the test commands, nearest first.
+- `--tree` writes `TREE.md`, one line for every file: what it is, who uses it, which test guards it. `--check` says when that has gone stale, and finds imports of things that are gone, circles, files named like Python's own modules, and files nobody uses.
+- *It does not see* a module whose name is put together while the program runs.
+
+**arabic-files** holds two tools and a page of rules for writing.
+- `check_arabic.py` works out the order in which a line will be drawn, by the rules of Unicode, and names every place where a unit, a sign, a bracket or a switch will stand on the wrong side. It reads HTML, SVG, Markdown, PowerPoint, Word, scripts, CSV, JSON and ZIP, and also looks at the encoding each kind of file needs.
+- `read_arabic_pdf.py` gives the text of an Arabic PDF in the order in which it is read, or finds words in it.
+- *It does not see* text that JavaScript puts into a page until the page has been saved from a browser, and it has no OCR.
+
+**unseen-window** starts a program on a second Windows desktop, which Windows holds but does not show.
+- *You give* a command, and if you like a list of steps: click, type, press a key, take a picture, go to another window. *You get* the pictures, and the windows, the time and the memory as JSON. The mouse, the keyboard and the window in front of the person are not touched.
+- *It does not work* on Linux or macOS, nor with Store apps.
+
+**before-public** looks for what must stay at home.
+- *STOP*: passwords and tokens (their place is named, never their value), the account name and paths of your computer, the place where a photo was taken, a private address in the history of Git. It looks inside Word, PowerPoint, Excel, PDF and pictures too.
+- *LOOK*: notes under slides, comments, tracked changes, hidden slides, mail addresses, telephone numbers, large files.
+- *It does not see* text inside a picture. It changes nothing and sends nothing.
+
+**plant-faults** puts one known fault at a time into a temporary copy of a project, runs its checks, and lists the faults that every check let through.
+- *You give* a list of faults, and the commands that check the project. `--suggest FILE.py` proposes faults for a Python file; the planting itself works in any language.
+- *You get* the missed faults, with the line as it was and as it became. The project itself is not touched.
+
 ## Install
 
 ```
@@ -30,6 +55,8 @@ python install.py --go     copies the skills
 ```
 
 `install.py` looks in your home folder for `.claude`, `.gemini/config` and `.codex`, puts the skills into the `skills` folder of each one it finds, and leaves alone what is not from here. For any other agent that reads `SKILL.md` folders, copy the ones you want from `skills/` to its place. `python install.py --remove` takes them out.
+
+**A newer version:** `git pull`, then `python install.py --go` again. It brings the old copies up to date and leaves alone any that you have changed yourself. What is new stands in [CHANGELOG.md](CHANGELOG.md).
 
 ## See them work
 
