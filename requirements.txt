@@ -1,0 +1,2 @@
+# Only the PDF reader of arabic-files needs it. Everything else runs with Python alone.
+pymupdf
