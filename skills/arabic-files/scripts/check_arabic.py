@@ -38,7 +38,7 @@ CHUNK = re.compile("[^%s\n\t|]+" % ANY_ARABIC)
 OPERATOR = re.compile(r"[=<>\u2264\u2265\u2248\u221d\u2192\u00d7/^\u2212\u221a\u222b\u2211\u00b1]")
 
 FIX = {
-    "unit": "A number and its Latin unit change places. HTML: <bdi dir=\"ltr\">0.662 MeV</bdi>. Elsewhere: put U+2066 before it and U+2069 after it, or write the unit in Arabic.",
+    "unit": "A number and its Latin unit change places. HTML: <bdi dir=\"ltr\">0.662 MeV</bdi>. On GitHub: <span dir=\"ltr\">, for it takes <bdi> out. Elsewhere: put U+2066 before it and U+2069 after it, or write the unit in Arabic.",
     "point": "The numbers of a point stand in the opposite order: (0, 4, -2) is seen as (2-, 4, 0), and a reader takes it for another point. Isolate the whole of it, brackets too: <bdi dir=\"ltr\">(0, 4, -2)</bdi>.",
     "sign": "The sign ends up on the wrong side of its number. Isolate the number with its sign (<bdi dir=\"ltr\">, or U+2066 … U+2069).",
     "switch": "The leading dashes (or the ending ++ and #) jump to the other side of the word. Isolate it: <bdi dir=\"ltr\">, or CSS code{direction:ltr;unicode-bidi:isolate}.",
@@ -330,6 +330,7 @@ def check_markdown(text: str, found: Found) -> None:
         inside += len(re.findall(r"<div[^>]*dir=[\"']?rtl", line, re.I)) - (len(re.findall(r"</div>", line, re.I)) if inside else 0)
         if re.match(r"\s*\|?[\s:|-]+\|?\s*$", line):
             continue
+        line = re.sub(r"<(\w+)[^>]*\bdir=[\"']?ltr\b[^>]*>(.*?)</\1>", lambda m: m.group() if m.group(1) == "bdi" else LRI + m.group(2) + PDI, line)      # GitHub takes <bdi> out
         shown = re.sub(r"<[^>]+>", "", re.sub(r"!\[[^\]]*\]\([^)]*\)|(?<=\])\([^)]*\)|\]\[[^\]]*\]", "", re.sub(r"^\s*(?:>\s*)*(?:#+\s+|[-*+]\s+(?:\[[ xX]\]\s*)?|\d+[.)]\s+)?", "", line)))
         for cell in shown.split("|") if line.strip().startswith("|") else [shown]:
             cell = re.sub(r"\*\*|__|`|(?<!\w)[*_]|[*_](?!\w)|[\[\]]", "", cell).strip()

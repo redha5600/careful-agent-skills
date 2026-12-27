@@ -64,4 +64,5 @@ Contents: [any text](#any-text) · [HTML](#html) · [SVG](#svg) · [PDF from HTM
 ## Markdown on GitHub
 
 - GitHub gives each paragraph the direction of its first letter. An Arabic one that begins with "PDF" is laid out from the left. Begin with an Arabic word, or wrap the text in `<div dir="rtl">` with an empty line after it.
-- `code` inside an Arabic line is not isolated there. Put commands on a line of their own.
+- Numbers with units, and `--options`, are isolated with `<span dir="ltr">0.662 MeV</span>`. GitHub takes `<bdi>` out of the page without a word.
+- `code` inside an Arabic line is not isolated there: put commands on a line of their own, or into such a span.

@@ -16,9 +16,9 @@ SKILLS = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
 class Install(unittest.TestCase):
     def setUp(self):
         home = Path(tempfile.mkdtemp(prefix="in_"))
-        (home / ".claude").mkdir()
-        self.at, self.was = home / ".claude" / "skills", I.PLACES
-        I.PLACES = {"Claude Code": (home / ".claude", self.at), "Codex": (home / ".codex", home / ".codex" / "skills")}
+        (home / ".one").mkdir()
+        self.at, self.was = home / ".one" / "skills", I.PLACES
+        I.PLACES = {".one": (home / ".one", self.at), ".two": (home / ".two", home / ".two" / "skills")}
 
     def tearDown(self):
         I.PLACES = self.was
@@ -44,11 +44,17 @@ class Install(unittest.TestCase):
     def test_there_and_back(self):
         said = self.run_it("--go")
         self.assertEqual(self.there(), SKILLS)
-        self.assertNotIn("Codex", said, "it is not on this computer")
+        self.assertNotIn(".two", said, "that agent is not on this computer")
         self.assertEqual(I.total(self.at / "who-breaks"), I.total(ROOT / "skills" / "who-breaks"))
         self.assertIn("already there", self.run_it("--go"))
         self.run_it("--remove")
         self.assertEqual(self.there(), [])
+
+    def test_for_one_agent(self):
+        self.run_it("--go", "--for", ".two")
+        self.assertEqual((self.code, self.there()), (1, []))
+        self.run_it("--go", "--for", ".one")
+        self.assertEqual(self.there(), SKILLS)
 
     def test_only_one(self):
         self.run_it("--go", "who-breaks")

@@ -29,7 +29,7 @@ python install.py          shows what it would do
 python install.py --go     copies the skills
 ```
 
-`install.py` knows where Claude Code, Antigravity and Codex look for skills, and leaves alone what is not from here. For any other agent that reads `SKILL.md` folders, copy the ones you want from `skills/` to its place. `python install.py --remove` takes them out.
+`install.py` looks in your home folder for `.claude`, `.gemini/config` and `.codex`, puts the skills into the `skills` folder of each one it finds, and leaves alone what is not from here. For any other agent that reads `SKILL.md` folders, copy the ones you want from `skills/` to its place. `python install.py --remove` takes them out.
 
 ## See them work
 

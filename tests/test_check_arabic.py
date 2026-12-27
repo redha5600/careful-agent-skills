@@ -120,6 +120,8 @@ class Documents(unittest.TestCase):
 
     def test_markdown_as_github_lays_it_out(self):
         self.assertEqual(found("README.md", "# عنوان عربي\n\nPDF هو ملف محمول ومعروف.\n\nالملف PDF محمول ومعروف.\n\n```\nPython سطر داخل كود عربي\n```\n"), {"start": ["PDF هو ملف محمول ومعروف."]})
+        self.assertEqual(found("README.md", 'الطاقة <span dir="ltr">5 cm</span> والخيار <span dir="ltr">`--go`</span> هنا في السطر.\n'), {})
+        self.assertEqual(found("README.md", 'الطاقة <bdi dir="ltr">5 cm</bdi> هنا في هذا السطر.\n'), {"unit": ["5 cm"]}, "GitHub takes <bdi> out")
         self.assertEqual(found("README.md", '<div dir="rtl">\n\nPDF هو ملف محمول ومعروف.\n\n</div>\n'), {})
 
     def test_an_archive(self):

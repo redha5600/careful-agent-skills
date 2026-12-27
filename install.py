@@ -3,7 +3,7 @@
     python install.py              shows what it would do, and changes nothing
     python install.py --go         copies them, for every agent that is found here
     python install.py --go who-breaks before-public         only these
-    python install.py --go --for claude                     only for one of them: claude, antigravity or codex
+    python install.py --go --for .claude                    only for the agent that keeps its things in this folder of your home
     python install.py --remove     takes out what this script put in, and nothing else
 
 A skill is a folder of text and small scripts. Each copy carries a note of its own (.from) with the version and a sum of its files, by which this script
@@ -20,11 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
-PLACES = {                                                            # {the agent: (a folder that shows it is here, where it looks for skills)}
-    "Claude Code": (HOME / ".claude", HOME / ".claude" / "skills"),
-    "Antigravity": (HOME / ".gemini" / "config", HOME / ".gemini" / "config" / "skills"),
-    "Codex": (HOME / ".codex", HOME / ".codex" / "skills"),
-}
+PLACES = {                                                            # {the folder that shows an agent is here: (it, where that agent looks for skills)}
+    name: (HOME / name, HOME / name / "skills") for name in (".claude", ".gemini/config", ".codex")}
 NOTE = ".from"
 
 
@@ -71,20 +68,20 @@ def main() -> int:
     a.add_argument("skills", nargs="*")
     a.add_argument("--go", action="store_true")
     a.add_argument("--remove", action="store_true")
-    a.add_argument("--for", dest="agent", default="", choices=["claude", "antigravity", "codex"])
+    a.add_argument("--for", dest="agent", default="", metavar="FOLDER", help="one of: " + ", ".join(PLACES))
     o = a.parse_args()
     all_of = {p.parent.name: p.parent for p in sorted((HERE / "skills").glob("*/SKILL.md"))}
     wrong = [s for s in o.skills if s not in all_of]
     if wrong:
         print("No such skill: %s. There are: %s" % (", ".join(wrong), ", ".join(all_of)))
         return 2
-    here = {name: at for name, (sign, at) in PLACES.items() if sign.is_dir() and name.lower().startswith(o.agent)}
+    here = {name: at for name, (sign, at) in PLACES.items() if sign.is_dir() and name.strip(".").startswith(o.agent.strip("."))}
     if not here:
         print("No agent was found. Copy the folders in «skills» to the place where yours looks for skills.")
         return 1
     says = {"new": "copied", "same": "already there", "older": "brought up to date", "changed": "left alone: you have changed it", "other": "left alone: a skill of this name is there, and it is not from here"}
     for name, at in here.items():
-        print("%s  (%s)" % (name, at))
+        print(at)
         for s in o.skills or all_of:
             now = state(all_of[s], at / s)
             if o.remove:
