@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If this helped your work, please cite it as below."
+title: "Careful agent skills"
+type: software
+authors:
+  - family-names: "Al-Musawi"
+    given-names: "Ridha Abbas Ibrahim"
+    orcid: "https://orcid.org/0009-0002-3692-4670"
+    affiliation: "Al-Nahrain University, Baghdad"
+version: "0.1.0"
+date-released: "2027-01-01"
+license: MIT
+repository-code: "https://github.com/redha5600/careful-agent-skills"
+keywords:
+  - agent-skills
+  - arabic
+  - bidi
+  - mutation-testing
+  - code-map
+  - privacy
