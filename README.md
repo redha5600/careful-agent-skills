@@ -45,6 +45,12 @@ The scripts need Python 3.10 and nothing else, except the PDF reader in *arabic-
 - *You give* a list of faults, and the commands that check the project. `--suggest FILE.py` proposes faults for a Python file; the planting itself works in any language.
 - *You get* the missed faults, with the line as it was and as it became. The project itself is not touched.
 
+## Where they come from
+
+These skills come from months of building my own programs together with AI models. The models wrote them for me, code and text, from what I needed and from what I found useful as we worked; my part was the need, the choice, and the use. Each one began as a mistake I met in those programs.
+
+The skills themselves are new (December 2026). I use them on my own computer, and on their first day they found real errors in three of my projects.
+
 ## Install
 
 ```
@@ -121,4 +127,4 @@ The tests run with `python -m unittest discover -s tests`.
 
 **Ridha Abbas Ibrahim Al-Musawi**, fourth-year physics student, Al-Nahrain University, Baghdad · ORCID [0009-0002-3692-4670](https://orcid.org/0009-0002-3692-4670) · MIT License
 
-<sub>Built with the help of AI assistants.</sub>
+<sub>Written by AI models at my request: see [Where they come from](#where-they-come-from).</sub>
