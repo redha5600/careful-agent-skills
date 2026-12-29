@@ -9,6 +9,8 @@ A file with Arabic in it can be right in every letter and still be wrong on the 
 
 ## After you write a file
 
+`scripts/` lies beside this file. Give its full path in the commands below, and stay in the folder of the project.
+
 ```
 python scripts/check_arabic.py page.html slides.pptx report.docx tools/
 ```
@@ -40,7 +42,7 @@ python scripts/read_arabic_pdf.py lecture.pdf --pages 3-7 --out text.txt
 python scripts/read_arabic_pdf.py lecture.pdf --find "قانون غاوس"
 ```
 
-Do not trust the usual readers with a file that was printed from a browser: its lines are drawn in pieces, and they return the pieces. On pages printed by Chrome whose text was known, this one gave back 99 % of the words in their order; the best of the others (pdftotext, pypdf, PyMuPDF, PDFium) gave 83 % on one page and 70 % on another. It needs PyMuPDF (`pip install pymupdf`).
+Do not trust the usual readers with a file that was printed from a browser: its lines are drawn in pieces, and they return the pieces. On pages printed by Chrome whose text was known, this one gave back 99 % of the words in their order; the best of the others (pdftotext, pypdf, PyMuPDF, PDFium) gave 83 % on one document and 70 % on the other. It needs PyMuPDF (`pip install pymupdf`).
 
 Pages that are only pictures are named at the end. They need OCR; do not guess what they say.
 

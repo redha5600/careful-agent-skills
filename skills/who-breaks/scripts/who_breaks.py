@@ -468,7 +468,10 @@ HOW = {"now": "when it is loaded", "later": "inside a function", "named": "by it
 
 def ask(p: Project, asked: str) -> dict:
     """{file, what, used_by: [(file, how, names)], further, tests, needs, twins}: what to know before the file is changed."""
-    asked, _, name = asked.replace("\\", "/").partition(":") if not re.match(r"^[A-Za-z]:[\\/]", asked) else (asked.replace("\\", "/"), "", "")
+    asked = asked.replace("\\", "/")
+    drive = asked[:2] if re.match(r"[A-Za-z]:/", asked) else ""       # its colon does not part a file from a function
+    asked, _, name = asked[len(drive):].partition(":")
+    asked = drive + asked
     at = Path(asked)
     if at.is_absolute():
         got = [f for q, f in p.files.items() if q == at.resolve()]
@@ -544,6 +547,11 @@ def tree_text(p: Project) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def same_tree(a: str, b: str) -> bool:
+    """All but the first line: it names the folder, and a clone may be called anything."""
+    return a.split("\n", 1)[1:] == b.split("\n", 1)[1:]
+
+
 def main() -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
@@ -563,12 +571,13 @@ def main() -> int:
     if o.tree:
         text = tree_text(p)
         old = at.read_text(encoding="utf-8") if at.exists() else ""
-        if text != old:
+        new = not same_tree(text, old)
+        if new:
             at.write_text(text, encoding="utf-8", newline="\n")
-        print("%s: %s (%d files read)" % (at, "written" if text != old else "already true", len([f for f in p.files.values() if f.code])))
+        print("%s: %s (%d files read)" % (at, "written" if new else "already true", len([f for f in p.files.values() if f.code])))
         return 0
     if o.check:
-        stale = at.exists() and at.read_text(encoding="utf-8") != tree_text(p)
+        stale = at.exists() and not same_tree(at.read_text(encoding="utf-8"), tree_text(p))
         bad = p.faults()
         if o.json:
             print(json.dumps({"root": str(p.root), "stale": stale, "faults": bad}, ensure_ascii=False))

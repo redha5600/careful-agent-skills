@@ -1,6 +1,8 @@
 """install.py in a made-up home folder: it must know its own copies, and never touch what is not its own."""
 import contextlib
 import io
+import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -17,11 +19,13 @@ class Install(unittest.TestCase):
     def setUp(self):
         home = Path(tempfile.mkdtemp(prefix="in_"))
         (home / ".one").mkdir()
-        self.at, self.was = home / ".one" / "skills", I.PLACES
-        I.PLACES = {".one": (home / ".one", self.at), ".two": (home / ".two", home / ".two" / "skills")}
+        self.at, self.old, self.was = home / ".one" / "skills", home / ".three" / "skills", (I.PLACES, I.OLD)
+        self.two = home / ".two" / "skills"
+        I.PLACES = {".one": ([home / ".one"], self.at), ".two": ([home / ".two"], self.two), ".once": ([home / ".once"], home / ".once" / "skills")}
+        I.OLD = [self.old]
 
     def tearDown(self):
-        I.PLACES = self.was
+        I.PLACES, I.OLD = self.was
 
     def run_it(self, *args) -> str:
         out, argv = io.StringIO(), sys.argv
@@ -51,10 +55,38 @@ class Install(unittest.TestCase):
         self.assertEqual(self.there(), [])
 
     def test_for_one_agent(self):
-        self.run_it("--go", "--for", ".two")
-        self.assertEqual((self.code, self.there()), (1, []))
-        self.run_it("--go", "--for", ".one")
+        self.run_it("--go", "--for", ".two")                          # not there yet, but asked for by its name
+        self.assertEqual((self.code, self.there()), (0, []))
+        self.assertEqual(sorted(p.name for p in self.two.iterdir()), SKILLS)
+        said = self.run_it("--go", "--for", "one")
         self.assertEqual(self.there(), SKILLS)
+        self.assertNotIn(".once", said, "a name is not the beginning of another")
+        self.assertIn(".one, .two, .once", self.run_it("--for", "o"))
+        self.assertEqual(self.code, 2)
+
+    def test_no_agent_at_all(self):
+        shutil.rmtree(self.at.parent)
+        said = self.run_it("--go")
+        self.assertEqual(self.code, 1)
+        self.assertIn("--for", said)
+
+    def test_the_place_of_the_first_version(self):
+        self.run_it("--go", "who-breaks", "plant-faults")
+        shutil.copytree(self.at, self.old)
+        (self.old / "plant-faults" / "SKILL.md").write_text("mine now", encoding="utf-8")
+        self.run_it()
+        self.assertEqual(sorted(p.name for p in self.old.iterdir()), ["plant-faults", "who-breaks"], "looking changes nothing")
+        self.run_it("--go")
+        self.assertEqual([p.name for p in self.old.iterdir()], ["plant-faults"])
+
+    def test_the_commands_of_the_front_page(self):
+        """As they stand there, pasted: a remark after them would be taken for the name of a skill."""
+        for page in ("README.md", "README.ar.md"):
+            lines = [x for block in (ROOT / page).read_text(encoding="utf-8").split("```")[1::2] for x in block.splitlines() if x.startswith("python install.py")]
+            self.assertGreaterEqual(len(lines), 2, page)
+            for x in lines:
+                self.run_it(*x.split()[2:])
+                self.assertEqual(self.code, 0, x)
 
     def test_only_one(self):
         self.run_it("--go", "who-breaks")
@@ -93,6 +125,8 @@ class Skills(unittest.TestCase):
             says = head.split("description:")[1].strip()
             self.assertTrue(120 < len(says) < 1024 and "Use " in says, s)
             self.assertNotIn(": ", says, "a colon would end the value in YAML: " + s)
+            for line in [x for block in text.split("```")[1::2] for x in block.splitlines() if x.startswith("python ")]:
+                self.assertIsNone(re.search(r"\S {2,}[^# ]", line), "words after a command: " + line)
             for link in [x.split(")")[0] for x in text.split("](")[1:]]:
                 if "://" not in link and not link.startswith("#"):
                     self.assertTrue((ROOT / "skills" / s / link).exists(), link)

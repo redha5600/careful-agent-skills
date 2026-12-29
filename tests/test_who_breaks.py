@@ -50,6 +50,11 @@ class Asking(unittest.TestCase):
         self.assertEqual([u["file"] for u in self.ask("units.py:to_ev")["used_by"]], ["lab/report.py"])
         self.assertEqual(self.ask("units.py:to_ev")["tests"], [])
 
+    def test_a_whole_path_and_a_function(self):
+        at = str(self.p.root / "lab" / "units.py")                    # on Windows its own colon stands after the letter of the drive
+        self.assertEqual([u["file"] for u in self.ask(at + ":to_nm")["used_by"]], ["lab/solve.py"])
+        self.assertEqual(self.ask(at)["file"], "lab/units.py")
+
     def test_the_tests_to_run(self):
         self.assertEqual(self.ask("units.py")["tests"], ["python -m unittest tests/test_solve.py"])
 
@@ -126,6 +131,12 @@ class TheTree(unittest.TestCase):
         self.assertEqual(self.run_it(root, "--check").returncode, 0)
         (root / "lab/solve.py").write_text(LAB["lab/solve.py"] + "\n# a remark changes nothing\n", encoding="utf-8")
         self.assertEqual(self.run_it(root, "--check").returncode, 0)
+        other = root.with_name(root.name + "_clone")
+        root.rename(other)                                            # a clone may be called anything
+        self.assertEqual(self.run_it(other, "--check").returncode, 0)
+        self.assertIn("already true", self.run_it(other, "--tree").stdout)
+        self.assertEqual((other / "TREE.md").read_text(encoding="utf-8"), text)
+        other.rename(root)
         (root / "lab/new.py").write_text('"""New."""\nfrom .units import to_nm\n', encoding="utf-8")
         r = self.run_it(root, "--check", "--json")
         self.assertEqual((r.returncode, json.loads(r.stdout)["stale"]), (1, True))

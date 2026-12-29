@@ -77,6 +77,14 @@ class Check(unittest.TestCase):
         self.one({"a.bin": b"\0\1" + "zaynab_pc".encode("utf-16-le")}, "stop", "your account name")
         self.one({"a.md": "see /home/omar/x"}, "look", "a path of one computer")
 
+    def test_an_account_name_that_is_a_word(self):
+        self.assertEqual(self.of({"a.md": "A standard device, in development"}, me="dev"), {"stop": [], "look": []})
+        self.one({"a.md": "see C:\\Users\\Dev\\x"}, "stop", "your account name", me="dev")
+        self.one({"a.bin": b"\0\1" + "C:\\Users\\dev\\x".encode("utf-16-le")}, "stop", "your account name", me="dev")
+        got = self.of({"a.md": "push it to dev"}, me="dev")
+        self.assertEqual(got, {"stop": [], "look": ["«dev», which is also your account name"]})
+        self.one({"a.md": "thanks to zaynab7"}, "stop", "your account name", me="zaynab7")
+
     def test_words_of_ones_own(self):
         self.one({"a.md": "Written in Basra"}, "stop", "«basra»", words=["basra"])
 

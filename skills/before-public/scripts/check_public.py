@@ -50,12 +50,28 @@ HEAVY = {".exe", ".dll", ".pyd", ".so", ".msi", ".lnk", ".zip", ".7z", ".rar", "
 LEFT = {"__pycache__", "node_modules", ".venv", "venv", ".idea", ".vscode", ".pytest_cache", ".ipynb_checkpoints", "desktop.ini", "thumbs.db", ".ds_store"}
 
 
+def alone(name: str) -> re.Pattern:
+    """An account name as a word of its own, in bytes: «dev» is not in «device». As Windows writes it too, two bytes a letter."""
+    n8, n16 = re.escape(name.encode("utf-8")), re.escape(name.encode("utf-16-le"))
+    return re.compile(rb"(?<![a-z0-9])%b(?![a-z0-9])|(?<![a-z0-9]\x00)%b(?![a-z0-9]\x00)" % (n8, n16))
+
+
 class Report:
     def __init__(self, words: list[str]):
         self.rows: dict[tuple[str, str], list[str]] = defaultdict(list)
         self.words = [(w, w.encode("utf-8").lower(), w.encode("utf-16-le").lower()) for w in words]
         me = {getpass.getuser(), Path.home().name}
         self.me = [w.lower() for w in me if len(w) >= 3 and w.lower() not in ANYONE | {"admin", "administrator"}]
+
+    def names(self, low: bytes) -> dict[tuple[str, str], int]:
+        """{(level, what): its first place} of the account name in small letters. One of letters alone may be an ordinary word, and is certain only
+        in a path; one with a digit or a sign in it is nobody else's."""
+        out: dict[tuple[str, str], int] = {}
+        for name in self.me:
+            for m in alone(name).finditer(low):
+                path = re.search(rb"(?:users|home)(?:\\\\|\\|/|%5c|%2f)$", low[max(0, m.start() - 24):m.start()].replace(b"\0", b""))
+                out.setdefault(("stop", "your account name «%s». Write paths relative, or with ~" % name) if path or not name.isalpha() else ("look", "«%s», which is also your account name" % name), m.start())
+        return out
 
     def add(self, level: str, what: str, where: str) -> None:
         if where not in self.rows[level, what]:
@@ -79,12 +95,8 @@ def look(data: bytes, where: str, r: Report, test: bool = False, text: bool = Tr
             continue
         real = not test and (re.search(rb"\d", value) and len(value) >= 8 or value.isdigit() and m.group(1).lower().startswith((b"pin", b"passcode")))
         r.add("stop" if real else "look", "«%s» is written with its value. Read it from a file that is not published" % m.group(1).decode().lower(), at(m.start()))
-    for name in r.me:
-        for form in (name.encode("utf-8"), name.encode("utf-16-le")):
-            i = low.find(form)
-            if i >= 0:
-                r.add("stop", "your account name «%s». Write paths relative, or with ~" % name, at(i))
-                break
+    for (level, what), i in r.names(low).items():
+        r.add(level, what, at(i))
     for m in HOME.finditer(data):
         who = m.group(1).decode("utf-8", "replace")
         if who.lower() not in ANYONE | set(r.me) and len(who) > 1:
@@ -281,11 +293,12 @@ def look_at_history(folder: Path, r: Report) -> None:
         if m:
             j = old.rfind(b"commit ", 0, m.start())
             r.add("stop", "%s in the history. To delete it from the file is not enough" % name, "commit " + old[j + 7:j + 14].decode())
-    for word in [(w, w8) for w, w8, _ in r.words] + [("your account name «%s»" % n, n.encode()) for n in r.me]:
-        i = old.lower().find(word[1])
+    low = old.lower()
+    found = [("stop", w, low.find(w8)) for w, w8, _ in r.words] + [(*k, i) for k, i in r.names(low).items()]
+    for level, what, i in found:
         if i >= 0:
             j = old.rfind(b"commit ", 0, i)
-            r.add("stop", "%s in the history" % word[0], "commit " + old[j + 7:j + 14].decode("ascii", "replace"))
+            r.add(level, "%s in the history" % what.split(". ")[0], "commit " + old[j + 7:j + 14].decode("ascii", "replace"))
 
 
 def check(paths: list[Path], words: list[str]) -> Report:

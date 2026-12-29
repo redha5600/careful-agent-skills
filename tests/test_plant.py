@@ -79,6 +79,12 @@ class Suggest(unittest.TestCase):
         for f in got:
             P.place(f, root)
 
+    def test_after_a_number_too_and_never_between_texts(self):
+        root = project('def f(x):\n    return 2 * x\n\n\ndef g(x):\n    return x + "nm"\n\n\ndef h(x):\n    return "nm %d" % x\n')
+        after = [f["after"] for f in P.suggest(root / "units.py", root, 50, 1)]
+        self.assertIn("return 2 / x", after)
+        self.assertFalse([x for x in after if "nm" in x], after)
+
     def test_from_the_command_line(self):
         root = project()
         r = subprocess.run([sys.executable, "-B", str(SCRIPT), "--root", str(root), "--suggest", "units.py", "-n", "3"], capture_output=True, text=True, encoding="utf-8")

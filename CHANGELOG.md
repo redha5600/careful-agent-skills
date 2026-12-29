@@ -1,5 +1,14 @@
 # What is new
 
+## 0.1.1
+
+- **Installing**: the commands of the front page can be pasted as they stand. Skills for Codex and Gemini CLI go to `.agents/skills`, where both look for them; an untouched copy that 0.1.0 left in `.codex/skills` is taken out. `--for` takes the exact name of a place, and makes it if it is not there.
+- **who-breaks**: a full Windows path may be followed by `:name` too. `TREE.md` stays true in a clone of another name.
+- **before-public**: an account name is found as a word of its own, not inside another («dev» in «device»). One that is an ordinary word is certain only in a path.
+- **plant-faults**: proposes a wrong operator after a number as well (`2 * x`), and no longer a minus between texts.
+- Each skill says from where its commands are run.
+- The front page says which of its comparisons you can run again yourself, and which kind of well always holds a state.
+
 ## 0.1.0
 
 The first version: five skills, each with a script and tests.

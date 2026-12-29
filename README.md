@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner_dark.jpg">
-  <img src="docs/banner_light.jpg" alt="Kankoon, beside a tree of files with one change and the path to what it breaks">
+  <img src="docs/banner_light.jpg" alt="The name Kankoon, beside a tree of files with one change and the path to what it breaks">
 </picture>
 
 # Careful agent skills
@@ -61,11 +61,28 @@ The skills themselves are new (December 2026). I use them on my own computer, an
 ```
 git clone https://github.com/redha5600/careful-agent-skills
 cd careful-agent-skills
-python install.py          shows what it would do
-python install.py --go     copies the skills
+python install.py
 ```
 
-`install.py` looks in your home folder for `.claude`, `.gemini/config` and `.codex`, puts the skills into the `skills` folder of each one it finds, and leaves alone what is not from here. For any other agent that reads `SKILL.md` folders, copy the ones you want from `skills/` to its place. `python install.py --remove` takes them out.
+That shows what it would do, and changes nothing. This copies the skills:
+
+```
+python install.py --go
+```
+
+The reader of Arabic PDFs needs one library more; the rest needs nothing:
+
+```
+python -m pip install pymupdf
+```
+
+| Where it puts them, in your home folder | Who looks there |
+|---|---|
+| `.claude/skills` | Claude Code |
+| `.agents/skills` | Codex, Gemini CLI, and other agents that share this folder |
+| `.gemini/config/skills` | Antigravity |
+
+It takes the places whose agents it finds on the computer, and leaves alone what is not from here. `python install.py --go --for .claude` takes one place only, and makes it if it is not there yet. For any other agent that reads `SKILL.md` folders, copy the ones you want from `skills/` to its place. `python install.py --remove` takes them out.
 
 **A newer version:** `git pull`, then `python install.py --go` again. It brings the old copies up to date and leaves alone any that you have changed yourself. What is new stands in [CHANGELOG.md](CHANGELOG.md).
 
@@ -116,12 +133,13 @@ MISSED  qcalc/solver.py:50  one condition in place of both
    now  if states < 1 and points < 50:
 ```
 
-This is a real run, on a program of mine whose 50 tests all passed. Looking into what was missed also brought out a wrong answer in it: a very shallow quantum well was said to hold no bound state, and in one dimension every well holds at least one.
+This is a real run, on a program of mine whose 50 tests all passed. Looking into what was missed also brought out a wrong answer in it: a very shallow quantum well was said to hold no bound state. In one dimension a well between two walls of equal height always holds at least one, however shallow it is.
 
 ## How far they were tried
 
 - **who-breaks** was compared with what Python itself loads, on 165 modules of eight packages (Pillow, python-docx, python-pptx, requests, urllib3, pypdf, reportlab and one of mine): it knew 99 % of the files that were really loaded, and 97 % of those it named were.
 - **arabic-files** ordered 35,000 made lines exactly as Qt does, and gave the 3,277 elements of six real pages the direction that Chrome gives them. On two documents of 1,576 words, printed by Chrome, its reader gave back 99 % of the words in their order; the best of pdftotext, pypdf, PyMuPDF and PDFium gave 83 % on one and 70 % on the other.
+  These two comparisons were made on files that are not in this repository. What you can run again yourself is a part of the second: 360 of those lines, and two short printed PDFs, in `tests/files`.
 - **unseen-window** was tried with tkinter, Qt and Java programs on Windows 11.
 - **before-public** is tried on leaks put in by hand. No list is complete: read what you publish.
 - **plant-faults** proposes small slips only. The faults worth most are the ones you think of yourself.
@@ -132,4 +150,4 @@ The tests run with `python -m unittest discover -s tests`.
 
 **Ridha Abbas Ibrahim Al-Musawi**, fourth-year physics student, Al-Nahrain University, Baghdad · ORCID [0009-0002-3692-4670](https://orcid.org/0009-0002-3692-4670) · MIT License
 
-<sub>Written by AI models at my request: see [Where they come from](#where-they-come-from).</sub>
+<sub>Kankoon, on the banner, is the name that stands over all my projects. Written by AI models at my request: see [Where they come from](#where-they-come-from).</sub>

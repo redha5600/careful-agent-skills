@@ -7,9 +7,11 @@ description: Answers "if I change this file or function, who breaks, and which t
 
 Most faults of a large project are not in the file that was changed. They are in the one that used it, and that nobody opened. Searching for the name finds some users and many strangers. This reads the import lines and the calls instead.
 
+`scripts/` lies beside this file. Give its full path in the commands below, and stay in the folder of the project.
+
 ```
-python scripts/who_breaks.py src/units.py            before you change a file
-python scripts/who_breaks.py src/units.py:to_nm      before you rename or change one function
+python scripts/who_breaks.py src/units.py            # before you change a file
+python scripts/who_breaks.py src/units.py:to_nm      # before you rename or change one function
 ```
 
 The answer has four parts, and each asks something of you:
@@ -26,8 +28,8 @@ The answer has four parts, and each asks something of you:
 ## The tree
 
 ```
-python scripts/who_breaks.py --tree        writes TREE.md
-python scripts/who_breaks.py --check       is it still true, and what is wrong in the building itself?
+python scripts/who_breaks.py --tree        # writes TREE.md
+python scripts/who_breaks.py --check       # is it still true, and what is wrong in the building itself?
 ```
 
 `TREE.md` gives every file one line: what it is (its own first sentence), who uses it, and which test guards it. Nothing in it is written by hand and it holds no dates and no line counts, so it changes only when the building changes. In an unknown project read it first; it is much shorter than the code. Files with no first sentence stand out in it: add a docstring that says what the file is for.

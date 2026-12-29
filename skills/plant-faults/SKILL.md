@@ -9,6 +9,8 @@ A green test suite says that the tests passed. It does not say that they would h
 
 ## 1. Choose the faults
 
+`scripts/` lies beside this file. Give its full path in the commands below, and stay in the folder of the project.
+
 ```
 python scripts/plant.py --suggest src/units.py -n 20 > faults.json
 ```

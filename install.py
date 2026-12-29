@@ -3,7 +3,7 @@
     python install.py              shows what it would do, and changes nothing
     python install.py --go         copies them, for every agent that is found here
     python install.py --go who-breaks before-public         only these
-    python install.py --go --for .claude                    only for the agent that keeps its things in this folder of your home
+    python install.py --go --for .claude                    only there, and the folder is made if it is not there yet
     python install.py --remove     takes out what this script put in, and nothing else
 
 A skill is a folder of text and small scripts. Each copy carries a note of its own (.from) with the version and a sum of its files, by which this script
@@ -20,8 +20,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
-PLACES = {                                                            # {the folder that shows an agent is here: (it, where that agent looks for skills)}
-    name: (HOME / name, HOME / name / "skills") for name in (".claude", ".gemini/config", ".codex")}
+# {a folder of your home: (the folders that show that its agents are here, where they look for skills)}, as their own pages say it (December 2026)
+PLACES = {
+    ".claude": ([HOME / ".claude"], HOME / ".claude" / "skills"),                              # Claude Code
+    ".gemini/config": ([HOME / ".gemini" / "config"], HOME / ".gemini" / "config" / "skills"),    # Antigravity
+    ".agents": ([HOME / ".agents", HOME / ".codex", HOME / ".gemini"], HOME / ".agents" / "skills")}    # Codex, Gemini CLI, and others that share it
+OLD = [HOME / ".codex" / "skills"]                                     # where 0.1.0 put them: Codex looks in .agents now
 NOTE = ".from"
 
 
@@ -75,9 +79,16 @@ def main() -> int:
     if wrong:
         print("No such skill: %s. There are: %s" % (", ".join(wrong), ", ".join(all_of)))
         return 2
-    here = {name: at for name, (sign, at) in PLACES.items() if sign.is_dir() and name.strip(".").startswith(o.agent.strip("."))}
+    if o.agent:
+        asked = [name for name in PLACES if name.strip("./") == o.agent.replace("\\", "/").strip("./")]
+        if not asked:
+            print("--for takes one of: " + ", ".join(PLACES))
+            return 2
+        here = {name: PLACES[name][1] for name in asked}              # you named it: it need not be there yet
+    else:
+        here = {name: at for name, (signs, at) in PLACES.items() if any(x.is_dir() for x in signs)}
     if not here:
-        print("No agent was found. Copy the folders in «skills» to the place where yours looks for skills.")
+        print("No agent was found in %s. Name the place yourself, with --for and one of: %s\nOr copy the folders in «skills» to where your agent looks for skills." % (HOME, ", ".join(PLACES)))
         return 1
     says = {"new": "copied", "same": "already there", "older": "brought up to date", "changed": "left alone: you have changed it", "other": "left alone: a skill of this name is there, and it is not from here"}
     for name, at in here.items():
@@ -93,6 +104,11 @@ def main() -> int:
             if o.go and now in ("new", "older"):
                 put(all_of[s], at / s)
             print("  %-16s %s" % (s, says[now] if o.go or now not in ("new", "older") else "would be " + says[now]))
+    for at in OLD if o.go or o.remove else ():
+        for s in o.skills or all_of:
+            if state(all_of[s], at / s) in ("same", "older"):         # an old copy of ours that nobody touched: two of one name would both be shown
+                shutil.rmtree(at / s)
+                print("%s\n  %-16s taken out of the old place" % (at, s))
     if not (o.go or o.remove):
         print("\nNothing was changed. Run it again with --go.")
     return 0

@@ -138,7 +138,7 @@ def suggest(p: Path, root: Path, most: int, seed: int) -> list[dict]:
             here = "%s.%s" % (where, x.name) if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else where
             if isinstance(x, ast.Compare) and len(x.ops) == 1 and type(x.ops[0]) in compare:
                 between(x.left, x.comparators[0], *compare[type(x.ops[0])], here)
-            elif isinstance(x, ast.BinOp) and type(x.op) in count and not isinstance(x.left, (ast.Constant, ast.JoinedStr)) | isinstance(getattr(x.left, "value", None), str):
+            elif isinstance(x, ast.BinOp) and type(x.op) in count and not any(isinstance(y, ast.JoinedStr) or isinstance(getattr(y, "value", None), (str, bytes)) for y in (x.left, x.right)):
                 between(x.left, x.right, *count[type(x.op)], here)
             elif isinstance(x, ast.BoolOp) and len(x.values) == 2:
                 between(x.values[0], x.values[1], *(("and", "or") if isinstance(x.op, ast.And) else ("or", "and")), "one condition in place of both", here)

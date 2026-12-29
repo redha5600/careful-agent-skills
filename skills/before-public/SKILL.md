@@ -7,6 +7,8 @@ description: Looks through a folder, a Git repository, a PDF, a Word file, a Pow
 
 What is published once is copied within minutes, and deleting it later does not bring it back. Most leaks are not passwords. They are small and nobody meant them: the path of the author's computer in the description of a picture, notes under a slide, the home address in the GPS of a photo, a private mail address in every commit.
 
+`scripts/` lies beside this file. Give its full path in the commands below, and stay in the folder of the project.
+
 ```
 python scripts/check_public.py FOLDER_OR_FILE ...
 ```
@@ -24,6 +26,8 @@ It reads the files themselves, the insides of `.docx`, `.pptx`, `.xlsx` and `.pd
 **LOOK** is a question for the person, not a fault. Notes under slides may be meant for the audience, and an author's name usually belongs there. Tell them what you found in one short list and let them decide.
 
 ## Words that only they know
+
+Your own account name is looked for as a word of its own. If it is also an ordinary word (`dev`, `rose`), it is STOP inside a path and LOOK elsewhere.
 
 The check cannot know that a classmate's name, a street or an unpublished project must stay out. Ask once for such words, put them in a text file **outside** the folder, one a line, and add `--words that_file.txt`.
 

@@ -9,6 +9,8 @@ A person is usually working on the computer you are testing on. A window that ju
 
 `scripts/unseen.py` starts the program on a second, hidden Windows desktop. It needs only Python on Windows.
 
+`scripts/` lies beside this file. Give its full path in the commands below, and stay in the folder of the project.
+
 ```
 python scripts/unseen.py --shot out.png -- python app.pyw
 ```
