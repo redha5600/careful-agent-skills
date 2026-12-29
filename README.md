@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner_dark.jpg">
+  <img src="docs/banner_light.jpg" alt="Kankoon, beside a tree of files with one change and the path to what it breaks">
+</picture>
+
 # Careful agent skills
 
 **English** · [العربية](README.ar.md) · [What is new](CHANGELOG.md)
